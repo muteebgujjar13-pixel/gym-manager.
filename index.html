@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IronPulse – Gym Manager</title>
+<style>
+:root{--bg:#f1f5f3;--card:#fff;--tx:#14201b;--mu:#6b7a73;--bd:#e3ebe7;--g:#0b6e4f;--g2:#10b981;--am:#f59e0b;--rd:#ef4444;--in:#eef3f0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1311;--card:#16201c;--tx:#e9f1ed;--mu:#93a39b;--bd:#233029;--in:#1c2a24}}
+:root[data-theme="dark"]{--bg:#0c1311;--card:#16201c;--tx:#e9f1ed;--mu:#93a39b;--bd:#233029;--in:#1c2a24}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding-bottom:96px}
+.hero{background:linear-gradient(135deg,#064e3b,#0b6e4f 55%,#10b981);color:#fff;padding:20px 18px 64px;border-radius:0 0 28px 28px}
+.hero .t{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;font-size:19px;letter-spacing:.3px}.logo span{color:#fcd34d}
+.hero small{opacity:.8}.big{font-size:34px;font-weight:800;margin:14px 0 2px}
+.chip{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:4px 12px;font-size:13px;margin-right:6px}
+main{padding:0 14px;max-width:640px;margin:-44px auto 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.tile .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;margin-bottom:8px}
+.tile b{font-size:24px;display:block}.tile span{color:var(--mu);font-size:13px}
+h2{font-size:17px;margin:6px 2px 10px}
+.av{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.top{display:flex;gap:12px;align-items:center}.top>div:nth-child(2){flex:1;min-width:0}
+.nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mu{color:var(--mu);font-size:13px}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.p-g{background:#d1fae5;color:#047857}.p-a{background:#fef3c7;color:#b45309}.p-r{background:#fee2e2;color:#b91c1c}
+.bar{height:6px;background:var(--in);border-radius:9px;margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;color:#fff;background:linear-gradient(135deg,var(--g),var(--g2))}
+.btn.o{background:var(--in);color:var(--tx)}.btn.w{background:#25d366}.btn.d{background:var(--in);color:var(--rd)}
+input,select{width:100%;padding:12px;margin:4px 0 12px;border:1px solid var(--bd);border-radius:12px;background:var(--in);color:var(--tx);font-size:15px}
+label{font-size:13px;color:var(--mu);font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}
+.chips button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:7px 14px;white-space:nowrap;font-size:14px}
+.chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:space-around;align-items:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav .t{flex:1;border:0;background:none;color:var(--mu);font-size:12px;padding:6px;display:grid;gap:2px;justify-items:center}nav .t i{font-style:normal;font-size:20px}
+nav .t.on{color:var(--g);font-weight:700}
+.fab{width:56px;height:56px;border-radius:50%;border:0;color:#fff;font-size:30px;margin-top:-30px;background:linear-gradient(135deg,var(--g),var(--g2));box-shadow:0 8px 20px rgba(16,185,129,.45)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10;display:flex;align-items:flex-end}
+.sheet>div{background:var(--card);width:100%;max-width:640px;margin:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.msg{background:#d1fae5;color:#047857;border-radius:12px;padding:10px;margin-bottom:12px;font-weight:600}
+.empty{text-align:center;color:var(--mu);padding:26px 10px}
+</style>
+</head>
+<body>
+<div class="hero">
+ <div class="t"><div class="logo">IRON<span>PULSE</span></div><small id="dt"></small></div>
+ <div style="margin-top:12px;opacity:.85" id="gn"></div>
+ <div class="big" id="rev"></div>
+ <div><span class="chip" id="c1"></span><span class="chip" id="c2"></span></div>
+</div>
+<main id="view"></main>
+<nav id="nav"></nav>
+<div id="sh"></div>
+<script>
+var K='gymapp_pk_v1',S={gym:'My Gym',prices:{1:4000,3:10500,6:19000,12:33000},members:[],pay:[]},tab='home',flt='all',q='',payOpen=null,delOpen=null,note='',resetArm=false;
+try{var r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function today(){return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Karachi'})}
+function addM(s,n){var a=s.split('-').map(Number),t=new Date(Date.UTC(a[0],a[1]-1+n,1)),l=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();t.setUTCDate(Math.min(a[2],l));return t.toISOString().slice(0,10)}
+function addD(s,n){return new Date(Date.parse(s)+n*864e5).toISOString().slice(0,10)}
+function diff(a,b){return Math.round((Date.parse(a)-Date.parse(b))/864e5)}
+function rs(n){return 'Rs '+Number(n||0).toLocaleString('en-US')}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function normPhone(v){var d=String(v).replace(/\D/g,'');if(d.charAt(0)==='0')d=d.slice(1);if(d.length===10)d='92'+d;return(d.length===12&&d.slice(0,2)==='92')?d:null}
+function left(m){return diff(m.expiry,today())}
+function kind(m){var l=left(m);return l<0?'exp':(l<=7?'soon':'act')}
+function col(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return 'hsl('+h+',55%,45%)'}
+function ini(n){return n.trim().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0).toUpperCase()}).join('')}
+function waLink(m){var l=left(m),t='Assalam o Alaikum '+m.name+', your '+S.gym+' membership '+(l<0?'expired on ':'expires on ')+m.expiry+'. Renewal fee: '+rs(m.amount)+'. Thank you!';return 'https://wa.me/'+m.phone+'?text='+encodeURIComponent(t)}
+function header(){
+ var M=S.members,mo=today().slice(0,7),got=S.pay.filter(function(p){return p.d.slice(0,7)===mo}).reduce(function(a,p){return a+p.a},0);
+ document.getElementById('dt').textContent=new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Karachi',weekday:'short',day:'numeric',month:'short'});
+ document.getElementById('gn').textContent=S.gym+' · collected this month';
+ document.getElementById('rev').textContent=rs(got);
+ document.getElementById('c1').textContent='👥 '+M.length+' members';
+ document.getElementById('c2').textContent='✅ '+M.filter(function(m){return left(m)>=0}).length+' active';
+}
+function home(){
+ var M=S.members,pend=M.filter(function(m){return m.status==='PENDING'}),sum=pend.reduce(function(a,m){return a+Number(m.amount)},0),
+ due=M.filter(function(m){return kind(m)!=='act'}).sort(function(a,b){return a.expiry<b.expiry?-1:1}).slice(0,5);
+ var T=function(i,bg,n,l){return '<div class="card tile" style="margin:0"><div class="ic" style="background:'+bg+'">'+i+'</div><b>'+n+'</b><span>'+l+'</span></div>'};
+ var h='<div class="grid">'+T('💪','#d1fae5',M.filter(function(m){return left(m)>=0}).length,'Active members')+T('⏳','#fef3c7',M.filter(function(m){return kind(m)==='soon'}).length,'Expiring in 7 days')+T('⚠️','#fee2e2',M.filter(function(m){return kind(m)==='exp'}).length,'Expired')+T('💰','#dbeafe',rs(sum),pend.length+' pending payments')+'</div>';
+ h+='<h2>Renewals due</h2>';
+ if(!M.length)h+='<div class="card empty">No members yet.<div class="row" style="justify-content:center"><button class="btn" onclick="openAdd()">Add first member</button><button class="btn o" onclick="demo()">Load demo data</button></div></div>';
+ else if(!due.length)h+='<div class="card empty">🎉 Nobody is due for renewal.</div>';
+ else h+=due.map(card).join('');
+ return h
+}
+function members(){
+ return '<input id="sq" placeholder="🔍 Search name or phone" value="'+esc(q)+'" oninput="q=this.value;list()"><div class="chips" id="ch"></div><div id="list"></div>'
+}
+function chips(){document.getElementById('ch').innerHTML=[['all','All'],['act','Active'],['soon','Expiring'],['exp','Expired'],['pend','Pending']].map(function(x){return '<button class="'+(flt===x[0]?'on':'')+'" onclick="flt=\''+x[0]+'\';chips();list()">'+x[1]+'</button>'}).join('')}
+function list(){
+ var t=q.toLowerCase(),L=S.members.filter(function(m){
+  if(t&&(m.name+m.phone).toLowerCase().indexOf(t)<0)return false;
+  if(flt==='pend')return m.status==='PENDING';
+  return flt==='all'||(flt==='act'?left(m)>=0:kind(m)===flt)}).sort(function(a,b){return a.expiry<b.expiry?-1:1});
+ document.getElementById('list').innerHTML=L.length?L.map(card).join(''):'<div class="card empty">No members found.</div>'
+}
+function card(m){
+ var l=left(m),k=kind(m),st=m.start||m.join,tot=Math.max(1,diff(m.expiry,st)),pct=Math.max(0,Math.min(100,Math.round(l/tot*100))),
+ c=k==='exp'?'#ef4444':(k==='soon'?'#f59e0b':'#10b981'),
+ pl=k==='exp'?'<span class="pill p-r">Expired</span>':(k==='soon'?'<span class="pill p-a">'+l+' days left</span>':'<span class="pill p-g">Active</span>'),
+ pay=payOpen===m.id?'<div class="row"><input id="tx" placeholder="Transaction ID (JazzCash / Easypaisa / bank)" style="flex:1;min-width:150px;margin:0"><input id="pa" inputmode="numeric" value="'+m.amount+'" style="width:100px;margin:0"><button class="btn" onclick="markPaid(\''+m.id+'\')">Confirm</button></div>':'';
+ return '<div class="card"><div class="top"><div class="av" style="background:'+col(m.name)+'">'+esc(ini(m.name))+'</div><div><div class="nm">'+esc(m.name)+'</div><div class="mu">'+m.plan+'-month plan · '+rs(m.amount)+' · '+(m.status==='PAID'?'Paid':'Pending')+'</div></div>'+pl+'</div>'+
+ '<div class="bar"><i style="width:'+pct+'%;background:'+c+'"></i></div><div class="mu">'+(l<0?'Expired on ':'Expires on ')+m.expiry+' · +'+m.phone+'</div>'+
+ '<div class="row"><button class="btn" onclick="payOpen=\''+m.id+'\';refresh()">Paid / Renew</button><a class="btn w" target="_blank" rel="noopener" href="'+waLink(m)+'">WhatsApp</a><button class="btn d" onclick="del(\''+m.id+'\')">'+(delOpen===m.id?'Sure?':'Delete')+'</button></div>'+pay+'</div>'
+}
+function settings(){
+ return (note?'<div class="msg">'+esc(note)+'</div>':'')+'<div class="card"><h2 style="margin-top:0">Gym settings</h2><label>Gym name</label><input id="sg" value="'+esc(S.gym)+'">'+'<button class="btn" onclick="saveSet()">Save settings</button></div><div class="card"><h2 style="margin-top:0">Auto WhatsApp reminders</h2><div class="mu" style="margin-bottom:10px">Copy new members, paste them into the Members sheet (Google Sheets). The n8n workflow then sends the WhatsApp reminder 1 day before expiry.</div><button class="btn" onclick="exportRows()">Copy members for Sheet</button><textarea id="ex" style="display:none;width:100%;height:110px;margin-top:10px;border-radius:12px;border:1px solid var(--bd);background:var(--in);color:var(--tx);padding:8px"></textarea></div><div class="card mu">Data is stored on this device only. Dates use Pakistan time (PKT).</div><div class="card"><h2 style="margin-top:0">Reset data</h2><div class="mu" style="margin-bottom:10px">Deletes all members and payment history, so everything goes back to zero.</div><button class="btn d" onclick="resetAll()">'+(resetArm?'Sure? Tap again to delete everything':'Delete all data')+'</button></div>'
+}
+function openAdd(m){
+ 
+ document.getElementById('sh').innerHTML='<div class="sheet" onclick="if(event.target===this)closeAdd()"><div><h2 style="margin-top:0">New member</h2>'+(m?'<div class="msg">'+esc(m)+'</div>':'')+'<label>Full name</label><input id="fn" placeholder="Ali Raza"><label>Phone</label><input id="fp" inputmode="tel" placeholder="03001234567"><label>Plan duration (months)</label><input id="fl" inputmode="numeric" placeholder="e.g. 1"><label>Fee (Rs)</label><input id="ff" inputmode="numeric" placeholder="Type the fee"><div class="row"><button class="btn" onclick="addMember()">Add member</button><button class="btn o" onclick="closeAdd()">Cancel</button></div></div></div>'
+}
+function closeAdd(){document.getElementById('sh').innerHTML=''}
+function addMember(){
+ var n=document.getElementById('fn').value.trim(),p=normPhone(document.getElementById('fp').value),pl=parseInt(document.getElementById('fl').value,10),fee=parseInt(document.getElementById('ff').value,10);
+ if(!n||!p||!(pl>0)||!(fee>0))return openAdd('Enter the name, a valid 10-digit phone number (e.g. 03001234567), plan months and fee.');
+ var j=today();S.members.push({id:'GYM'+Date.now(),name:n,phone:p,plan:pl,amount:fee,join:j,start:j,expiry:addM(j,pl),status:'PENDING',lastPay:''});
+ save();closeAdd();tab='members';show()
+}
+function markPaid(id){
+ var m=S.members.find(function(x){return x.id===id}),t=document.getElementById('tx'),ref=t.value.trim();
+ if(!ref){t.placeholder='Transaction ID is required';return}
+ if(ref===m.lastPay){t.value='';t.placeholder='This payment was already applied';return}
+ var pa=document.getElementById('pa'),amt=parseInt(pa.value,10);if(!(amt>0)){pa.value='';pa.placeholder='Fee?';return}
+ var first=!m.lastPay&&m.status==='PENDING';
+ if(!first){var base=left(m)>0?m.expiry:today();m.start=base;m.expiry=addM(base,m.plan)}
+ m.status='PAID';m.lastPay=ref;m.amount=amt;S.pay.push({d:today(),a:Number(m.amount)});payOpen=null;save();header();refresh()
+}
+function del(id){if(delOpen===id){S.members=S.members.filter(function(x){return x.id!==id});delOpen=null;save();header()}else delOpen=id;refresh()}
+function saveSet(){
+ S.gym=document.getElementById('sg').value.trim()||'My Gym';
+ 
+ save();note='Settings saved.';show()
+}
+function exportRows(){var L=S.members.map(function(m){return [m.id,m.name,m.phone,m.plan,m.amount,m.join,m.expiry,m.status,m.lastPay||'','',''].join('\t')}).join('\n');var t=document.getElementById('ex');t.style.display='block';t.value=L;t.select();try{navigator.clipboard.writeText(L)}catch(e){}}
+function resetAll(){if(resetArm){S.members=[];S.pay=[];resetArm=false;save();tab='home';show();window.scrollTo(0,0)}else{resetArm=true;show()}}
+function demo(){
+ var t=today(),d=[['Ali Raza','03001234567',3,-20,'PAID'],['Sara Khan','03211234567',1,-27,'PENDING'],['Usman Tariq','03331234567',6,-60,'PAID'],['Hina Malik','03451234567',12,-100,'PAID'],['Bilal Ahmed','03121234567',1,-40,'PAID']];
+ d.forEach(function(x,i){var j=addD(t,x[3]);S.members.push({id:'GYM'+Date.now()+i,name:x[0],phone:normPhone(x[1]),plan:x[2],amount:S.prices[x[2]],join:j,start:j,expiry:addM(j,x[2]),status:x[4],lastPay:x[4]==='PAID'?'DEMO'+i:''});if(x[4]==='PAID')S.pay.push({d:t,a:S.prices[x[2]]})});
+ save();show()
+}
+function refresh(){if(tab==='members')list();else show()}
+function show(){
+ header();
+ var T=[['home','🏠','Home'],['members','👥','Members'],['add','+',''],['set','⚙️','Settings']];
+ document.getElementById('nav').innerHTML=T.map(function(x){return x[0]==='add'?'<button class="fab" onclick="openAdd()">+</button>':'<button class="t '+(tab===x[0]?'on':'')+'" onclick="go(\''+x[0]+'\')"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('');
+ document.getElementById('view').innerHTML=tab==='home'?home():tab==='members'?members():settings();
+ if(tab==='members'){chips();list()}
+ note=''
+}
+function go(t){resetArm=false;tab=t;payOpen=null;delOpen=null;show();window.scrollTo(0,0)}
+show();
+</script>
+</body>
+</html>
